@@ -4,6 +4,24 @@ CYBERVERSE is a browser-based cybercafé management demo. Owners can manage comp
 
 > **Demo only:** This project runs in the browser. It does not control physical computers or printers. Do not use it with real customer information or real passwords.
 
+## Screenshots
+
+### Landing page
+
+![CYBERVERSE landing page](landing-page.png)
+
+### Owner dashboard
+
+![CYBERVERSE owner dashboard](owner-dashboard.png)
+
+### Live floor
+
+![CYBERVERSE live floor](live-floor.png)
+
+### Customer dashboard
+
+![CYBERVERSE customer dashboard](customer-dashboard.png)
+
 ## Run the demo
 
 Open `index.html` in a modern browser. No build step or package installation is required. Keep an internet connection available so the page can load its externally hosted fonts and JavaScript libraries.
@@ -76,7 +94,11 @@ The landing page supports English, Hindi, Marathi, and Spanish. The project incl
 ├── landing.js
 ├── revenue-chart.js
 ├── theme.js
-└── cyberverse.html
+├── cyberverse.html
+├── customer-dashboard.png
+├── landing-page.png
+├── live-floor.png
+└── owner-dashboard.png
 ```
 
 ## Credits
