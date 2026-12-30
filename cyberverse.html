@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CYBERVERSE</title>
+<meta name="claude:search" content="Cybercafé management demo with a top-down virtual floor. Owners assign computers, run session timers, handle print jobs and billing; customers request computers and prints. Dark futuristic look.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000000;--bg2:#0a0a0a;--card:#121212;--a:#ff9f1c;--c:#7dd3fc;--ok:#7dd3fc;--w:#E8F7FF;--d:#ff9f1c;--t:#e8f7ff;--m:#8fb8cc;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0 0 10px}
+.mono{font-family:'JetBrains Mono',monospace}.m{color:var(--m)}
+main{max-width:1100px;margin:auto;padding:16px}
+button,input,select{font:inherit;color:var(--t);border-radius:8px;border:1px solid var(--line);background:var(--bg2);padding:8px 12px}
+button{cursor:pointer}button:hover,button.on{border-color:var(--c)}.p{background:var(--a);border-color:var(--a)}
+:focus-visible{outline:2px solid var(--c)}
+input,select{width:100%;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.floor{margin-top:14px;border:6px solid var(--line);border-radius:18px;padding:14px;background:var(--bg2) linear-gradient(#ffffff08 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);display:grid;grid-template-columns:1fr 210px;gap:18px}
+.pcs{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 12px;align-content:start}
+.pc{--s:var(--ok);padding:8px 4px;background:none;border:0;text-align:center}
+.screen{border:2px solid var(--s);background:var(--bg);border-radius:6px;height:58px;display:grid;place-content:center;box-shadow:0 0 14px -4px var(--s)}
+.desk{height:12px;background:#3a2a12;border-radius:3px;margin:4px -3px}
+.chair{width:28px;height:18px;margin:auto;border-radius:4px 4px 12px 12px;background:var(--line)}
+.pc:hover .screen{transform:translateY(-3px)}
+.OCCUPIED{--s:var(--d)}.RESERVED{--s:var(--w)}.MAINTENANCE{--s:#4d6773}
+.zone{border:1px dashed #2f5668;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px;width:100%}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:7px;border-bottom:1px solid var(--line);text-align:left}.scroll{overflow-x:auto}
+#toast{position:fixed;left:12px;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3}
+#toast div{background:var(--card);border-left:4px solid var(--c);padding:10px 14px;border-radius:8px;margin-top:6px}
+.login{max-width:360px;margin:8vh auto}.big{font-size:clamp(40px,11vw,76px);color:var(--c)}
+@media(max-width:700px){.floor{grid-template-columns:1fr}.pcs{grid-template-columns:repeat(3,1fr)}}
+.p{color:#000}.RESERVED .screen{border-style:dashed}
+main{max-width:none;padding:0}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px}.side h2{padding:0 8px}
+.side nav{display:grid;gap:4px}.side nav button{background:none;border:0;text-align:left;padding:11px 14px;color:var(--m)}.side nav button.on{background:var(--card);color:var(--t);box-shadow:inset 3px 0 var(--a)}
+.live{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0 20px}.live b,.stat b{font:700 30px 'Space Grotesk',sans-serif;display:block}
+.bar{height:6px;background:var(--line);border-radius:9px;margin-top:8px}.bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.top{display:flex;gap:12px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding:16px 32px;border-bottom:1px solid var(--line)}.top span:first-child{margin-right:auto}
+.av{background:#3a2a12;color:var(--a);border-radius:50%;width:36px;height:36px;display:grid;place-content:center;font-weight:600}
+.page{padding:32px;max-width:1300px}.head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.head h1{font-size:clamp(32px,4.5vw,54px);line-height:1.1;margin:8px 0}.head em{font-style:normal;color:var(--a)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}.stat small{color:var(--c)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.st{text-align:left;background:var(--bg2);padding:12px;min-height:108px;border-top:3px solid var(--s);--s:var(--c)}.st span{display:block;margin-top:6px}.st.OCCUPIED{--s:var(--a)}.st.RESERVED{--s:var(--w);border-style:dashed}.st.MAINTENANCE{--s:#4d6773}
+#panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}#panel .big{font-size:42px}
+@media(max-width:1200px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr);align-content:start}.side nav{display:flex;overflow-x:auto}.side nav button{white-space:nowrap}.live{display:none}.page,.top{padding:16px}}
+#home *{box-sizing:border-box;margin:0}
+#home section{position:relative;min-height:80vh;padding:100px 24px;overflow:hidden;display:grid;align-content:center;border-top:1px solid #ffffff18}
+#home section:nth-of-type(even){background:var(--bg)}
+#home .doc{position:relative;width:min(760px,100%);margin:auto;font-size:1.05rem;line-height:1.7}
+#home .doc h2{font:700 clamp(2rem,6vw,3.6rem)/1.05 'Space Grotesk',system-ui,sans-serif;margin-bottom:20px}
+#home .doc h3{margin:24px 0 4px;color:var(--c)}
+#home .doc p,#home .doc ul,#home .doc ol{color:var(--m)}
+#home .doc ul,#home .doc ol{padding-left:22px}
+#home .back{position:absolute;right:-2vw;top:20%;font:700 22vw/1 'Space Grotesk',system-ui,sans-serif;color:color-mix(in srgb,var(--a) 9%,transparent);white-space:nowrap;pointer-events:none}
+#home{background:var(--bg);color:var(--t);font:500 15px Inter,'Noto Sans Devanagari',system-ui,sans-serif}
+#home .stage{position:relative;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(ellipse 60% 20% at 50% 82%,color-mix(in srgb,var(--a) 33%,transparent),transparent 70%),radial-gradient(circle at 50% 45%,var(--bg2),var(--bg) 70%)}
+#home .beam{position:absolute;top:-20%;width:28vw;height:120%;filter:blur(30px);opacity:.35;transform-origin:top;pointer-events:none}
+#home .b1{left:8%;transform:rotate(-24deg);background:linear-gradient(var(--c),transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+#home .b2{right:8%;transform:rotate(24deg);background:linear-gradient(var(--a),transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+#home .name,#home .ghost{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 15.2vw/.85 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.045em;white-space:nowrap;pointer-events:none;transition:transform .3s ease-out}
+#home .ghost{color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--a) 40%,transparent);scale:1.18;translate:0 -9%}
+#home .name span{background:none;color:var(--face);text-shadow:0 2px var(--d1),0 4px var(--d1),0 6px var(--d2),0 8px var(--d2),0 10px var(--d3),0 12px var(--d3),0 30px 40px #000c}
+#home #logo{position:absolute;inset:0;width:100%;height:100%}
+#home #fallback{position:absolute;left:50%;top:50%;width:min(46vmin,360px);translate:-50% -50%;filter:drop-shadow(10px 18px 0 #6b3d00) drop-shadow(0 0 40px var(--c))}
+#home .vig{position:absolute;inset:0;box-shadow:inset 0 0 22vmin 6vmin #000;pointer-events:none}
+#home header{position:absolute;top:0;left:0;right:0;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+#home select,#home .btn{font:inherit;color:var(--t);background:#ffffff10;border:1px solid #ffffff30;border-radius:999px;padding:10px 16px;backdrop-filter:blur(10px);text-decoration:none;cursor:pointer;white-space:nowrap}
+#home option{background:var(--bg2)}
+#home .btn.up{background:var(--a);border-color:var(--a);margin-left:6px}
+#home .btn:hover,#home select:hover{border-color:var(--c)}
+#home :focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#home #tag{position:absolute;bottom:7%;left:20px;right:20px;text-align:center;color:var(--m);font-size:1.05rem}
+@media(max-aspect-ratio:1/1){#home .name,#home .ghost{font-size:29vw}
+#home .name span{background:none;color:var(--face);text-shadow:0 2px var(--d1),0 4px var(--d1),0 6px var(--d2),0 8px var(--d2),0 10px var(--d3),0 12px var(--d3),0 30px 40px #000c}
+#home .ghost{display:none}
+}
+@media(max-width:430px){#home header{padding:12px}
+#home select,#home .btn{font-size:13px;padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){#home .name,#home .ghost{transition:none}
+}
+#home .btn.up{color:#000}
+body{overflow-x:clip}#home[hidden],#app[hidden]{display:none}#home select{width:auto;margin:0}#home .btn.up{color:#000}
+
+:root{--line:#1b323d;--face:#eaf8ff;--d1:#74c6ee;--d2:#3d8bb5;--d3:#103247}
+:root[data-look=glacier]{--a:#7dd3fc;--c:#ff9f1c;--d:#ff9f1c;--face:#7dd3fc;--d1:#3d8bb5;--d2:#1d4f6d;--d3:#ff9f1c}
+:root[data-look=furnace]{--bg2:#140b00;--card:#1f1203;--line:#4a2d08;--c:#ffb14e;--ok:#7dd3fc;--m:#cfa77a;--face:#ff9f1c;--d1:#c2740c;--d2:#7a4700;--d3:#7dd3fc}
+:root[data-look=split]{--bg2:#04131c;--card:#0a1e2a;--line:#1d4f6d;--face:#ff9f1c;--d1:#e8f7ff;--d2:#7dd3fc;--d3:#1d4f6d}
+:root[data-look=frost]{color-scheme:light;--bg:#e8f7ff;--bg2:#cfeefd;--card:#ffffff;--line:#7dd3fc;--t:#000000;--m:#24536b;--c:#075985;--ok:#075985;--w:#000000;--face:#000000;--d1:#ff9f1c;--d2:#ffb14e;--d3:#7dd3fc}
+:root[data-look=frost] #home .vig{display:none}
+:root[data-look=violet]{--bg:#000;--bg2:#0a0810;--card:#121018;--line:#2e2440;--t:#fff;--m:#b4adc4;--a:#a855f7;--c:#fff;--ok:#fff;--d:#a855f7;--w:#d8b4fe;--face:#fff;--d1:#a855f7;--d2:#7e22ce;--d3:#3b0764}
+:root[data-look=violet] .av,:root[data-look=violet] .desk{background:#2e1a47}
+#home #fallback path{fill:var(--c)}#home #fallback path+path{fill:var(--a)}
+#look{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;margin:0;z-index:4}
+.activity-ribbon {
+  --ac-muted: light-dark(#686871, #a5a5af);
+  --ac-base: light-dark(#fff, #19191b);
+  color: light-dark(#171719, #fafafa);
+  background: var(--ac-base);
+  box-shadow:
+    0 0 0 1px light-dark(#16161c12, transparent),
+    0 4px 16px light-dark(#1212200c, transparent);
+  max-width: 100%;
+  padding: 20px 22px 18px;
+  border-radius: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.activity-ribbon__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.activity-ribbon__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.activity-ribbon__label svg {
+  color: var(--ac-muted);
+}
+.activity-ribbon__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.01em;
+  color: light-dark(#bf373a, #ff9093);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.activity-ribbon__delta[data-up='true'] {
+  color: light-dark(#07784e, #64d6a5);
+}
+.activity-ribbon__line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 22px;
+  flex-wrap: wrap;
+}
+.activity-ribbon__number {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  display: inline-grid;
+  white-space: pre;
+}
+.activity-ribbon__number::before {
+  content: attr(data-measure);
+  visibility: hidden;
+  grid-area: 1/1;
+}
+.activity-ribbon__digits {
+  display: flex;
+  grid-area: 1/1;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  mask-image: linear-gradient(to bottom, transparent, #000 21%, #000 81%, transparent);
+}
+.activity-ribbon__glyph {
+  position: relative;
+}
+.activity-ribbon__digit {
+  display: block;
+}
+.activity-ribbon__ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.activity-ribbon__ghost::before {
+  content: attr(data-in);
+}
+.activity-ribbon__unit {
+  color: var(--ac-muted);
+  font-size: 13px;
+}
+.activity-ribbon__chart {
+  display: flex;
+  gap: 13px;
+  margin-bottom: 35px;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: -0.01em;
+}
+.activity-ribbon__plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  touch-action: pan-y;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 4px;
+}
+.activity-ribbon__plot:focus-visible {
+  outline: 1px solid #8889;
+  outline-offset: 5px;
+}
+.activity-ribbon__curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.activity-ribbon__guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  opacity: 0.13;
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px);
+}
+.activity-ribbon__scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: end;
+  color: var(--ac-muted);
+  margin-block: -7px;
+}
+.activity-ribbon__hairline {
+  position: absolute;
+  top: -5px;
+  bottom: -6px;
+  left: var(--ac-x);
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(transparent, var(--ac-ink) 32%, var(--ac-ink) 68%, transparent);
+  opacity: 0.64;
+  pointer-events: none;
+}
+.activity-ribbon__point {
+  position: absolute;
+  left: var(--ac-x);
+  top: var(--ac-y);
+  transform: translate(-50%, -50%);
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: var(--ac-ink);
+  box-shadow:
+    0 0 0 2px var(--ac-base),
+    0 0 0 6px color-mix(in srgb, var(--ac-ink) 18%, transparent);
+  pointer-events: none;
+}
+.activity-ribbon__tick,
+.activity-ribbon__stamp {
+  position: absolute;
+  top: calc(100% + 13px);
+  padding-block: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.activity-ribbon__tick {
+  color: var(--ac-muted);
+  max-width: 26%;
+}
+.activity-ribbon__stamp {
+  left: clamp(12px, var(--ac-x), 100% - 12px);
+  transform: translateX(-50%);
+  color: var(--ac-base);
+  background: light-dark(#18181b, #f0f0f1);
+  border-radius: 7px;
+  min-width: 49px;
+  max-width: 42%;
+  padding-inline: 7px;
+  text-align: center;
+  font-weight: 550;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity-ribbon__point {
+    transition:
+      width 0.18s ease-out,
+      height 0.18s ease-out;
+  }
+  .activity-ribbon__plot[data-engaged='true'] .activity-ribbon__point {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.activity-ribbon{--ac-base:var(--card);--ac-muted:var(--m);color:var(--t);border:1px solid var(--line);margin-top:14px}
+#home .bar0{position:static;padding:18px 5vw;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#home .brand{font:700 26px 'Space Grotesk',sans-serif}#home .brand i{font-style:normal;color:var(--a)}
+#home .hero0{position:relative;text-align:center;padding:90px 24px 110px;background:var(--bg2);overflow:hidden;min-height:78vh}
+#home .hero0 h1{font:700 clamp(30px,4.6vw,58px)/1.45 'Space Grotesk','Noto Sans Devanagari',sans-serif;position:relative}#home em{font-style:normal;color:var(--a)}
+#home .hero0 p{margin-top:20px;position:relative}
+#home .search{position:relative;z-index:1;display:flex;align-items:center;width:min(760px,100%);margin:36px auto 0;border-bottom:2px solid var(--m)}
+#home .search input{flex:1;min-width:0;margin:0;background:none;border:0;border-radius:0;text-align:center;font:700 clamp(36px,6vw,72px) 'Space Grotesk',sans-serif}#home .search input::placeholder{color:var(--line)}
+#home .search button{background:none;border:0;color:var(--m)}
+#home .prices{display:flex;justify-content:center;flex-wrap:wrap;margin-top:28px;position:relative}#home .prices span{padding:12px 32px;color:var(--m)}#home .prices span+span{border-left:1px solid var(--line)}#home .prices b{color:var(--t);font-size:22px;margin-right:12px}
+#home .back0{position:relative;order:-1;display:grid;place-items:center;margin:0 -24px;min-height:min(62vh,560px)}#home .back0 .art{z-index:1}#home .back0{display:flex;flex-direction:column;justify-content:center;min-height:0}#home .back0 .art{width:min(55vw,260px);margin:0 auto}#home .back0 .name{position:relative;inset:auto;margin:12px 0 0;padding-bottom:24px}#home .back0 .ghost{display:none}#home .art{position:relative;order:-1;flex:none;width:min(70vw,340px);aspect-ratio:1;margin:0 auto}#home .hero0{display:flex;flex-direction:column;padding-top:32px}#home .hero0 h1{order:2;margin-top:44px}#home .hero0 p#tag{order:3}#home #fallback{width:70%}
+#home .keys{position:absolute;right:3vw;bottom:8%;display:grid;grid-template-columns:repeat(2,64px);gap:14px;rotate:-12deg}#home .keys i{height:64px;display:grid;place-content:center;font:700 22px 'Space Grotesk',sans-serif;font-style:normal;background:var(--card);border-radius:14px;border:1px solid var(--line);box-shadow:0 8px 0 var(--a)}
+#home .why{padding:80px 24px;text-align:center}#home .why h2{font:700 clamp(28px,4vw,46px) 'Space Grotesk',sans-serif;margin-bottom:36px}#home .why div{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1000px;margin:auto}#home article{background:var(--card);border-radius:16px;padding:28px}#home article p{color:var(--m)}
+#home .end{position:relative;height:60vh;overflow:hidden}#home .end .name{margin:0}
+@media(max-width:900px){#home .keys{display:none}#home .art{position:relative;width:240px;margin:20px auto 0}#home .hero0{padding:56px 16px}}
+</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Space+Grotesk:wght@700&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+</head><body>
+<div id="home">
+<header class="bar0"><div class="row"><b class="brand">CYBER<i>VERSE</i></b><select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option><option value="es">Español</option></select></div><nav><button class="btn" id="in" data-a="goin">Sign in</button><button class="btn up" id="up" data-a="goup">Sign up</button></nav></header>
+<div class="hero0">
+<div class="back0"><div class="ghost" aria-hidden="true"><div>CYBERVERSE</div></div><div class="name" aria-hidden="true"><span>CYBER</span><span>VERSE</span></div><div class="art"><svg id="fallback" viewBox="-2.4 -2.4 4.8 4.8" role="img" aria-label="CYBERVERSE logo"><path fill="#7dd3fc" d="M1.91-1.1 0-2.2-1.91-1.1V1.1L0 2.2 1.91 1.1 1.26.73 0 1.45-1.26.73V-.73L0-1.45 1.26-.73Z"/><path fill="#ff9f1c" d="M-.85-.7h.5L0 .15l.35-.85h.5L.22.8h-.44Z"/></svg><canvas id="logo" aria-hidden="true"></canvas></div></div>
+<div class="keys" aria-hidden="true"><i>W</i><i>A</i><i>S</i><i>D</i></div>
+<h1><span id="h1a">Book your computer today</span><br><span id="h1b">for only</span> <em id="price"></em></h1>
+<p id="tag">Request a computer and keep an eye on your time</p>
+<div class="prices" id="prices"></div>
+</div>
+<div class="why"><h2>Why use CYBERVERSE?</h2><div><article><h3>See every seat</h3><p>Know which computers are free, occupied or reserved.</p></article><article><h3>Time that keeps count</h3><p>Each session has its own countdown and alerts.</p></article><article><h3>Prints and bills together</h3><p>Print requests and payments sit in one place.</p></article></div></div>
+<main>
+<section><div class="back" data-speed="0.35" aria-hidden="true">About</div><div class="doc" data-speed="-0.08"><h2>What is CYBERVERSE?</h2><p>CYBERVERSE is a cybercafé management demo. Instead of a spreadsheet, the owner sees the café as a floor of computers and a printer corner, and runs the day by clicking on them.</p></div></section>
+<section><div class="back" data-speed="0.35" aria-hidden="true">Owner</div><div class="doc" data-speed="-0.08"><h2>For owners</h2><h3>The floor</h3><p>Twelve computers to start, each shown as available, occupied, reserved or under maintenance. You can add more.</p><h3>Sessions</h3><p>Assign a walk-in or registered customer for 30 minutes to 5 hours, or a custom time. Extend or end a session, and get alerts at 15, 5 and 1 minute.</p><h3>Printing and billing</h3><p>Approve print jobs across three printers, set your prices, mark payments and see revenue received.</p></div></section>
+<section><div class="back" data-speed="0.35" aria-hidden="true">You</div><div class="doc" data-speed="-0.08"><h2>For customers</h2><ul><li>Request a free computer and wait for the owner to approve it.</li><li>Watch your remaining time on a large countdown.</li><li>Send print jobs with pages, copies, colour and sides.</li><li>Check your own session history and payment status.</li></ul></div></section>
+<section><div class="back" data-speed="0.35" aria-hidden="true">Sessions</div><div class="doc" data-speed="-0.08"><h2>How a session works</h2><ol><li>A customer requests a free computer, or the owner assigns a walk-in.</li><li>The countdown starts when the owner approves or assigns it.</li><li>Alerts appear at 15, 5 and 1 minute.</li><li>The owner can add 30 minutes or end the session early.</li><li>When time runs out, the computer becomes available again.</li></ol><h3>Computer statuses</h3><p>Available computers are ready to use, occupied ones have a running session, reserved ones are being held and maintenance ones are out of service.</p></div></section>
+<section><div class="back" data-speed="0.35" aria-hidden="true">Prices</div><div class="doc" data-speed="-0.08"><h2>Prices and payments</h2><p>These are the demo’s starting prices. The owner can change them in Settings.</p><ul><li>Computer: ₹30 per hour, ₹20 per 30 minutes, ₹1 per extra minute.</li><li>Printing: ₹3 per black and white page, ₹10 per colour page.</li><li>Double-sided printing: 10% off.</li></ul><h3>Payment status</h3><p>Each session can be marked Pending, Paid, Refunded or Cancelled. A session ended early is billed for the minutes used.</p></div></section>
+<section><div class="back" data-speed="0.35" aria-hidden="true">Tools</div><div class="doc" data-speed="-0.08"><h2>Inside the dashboard</h2><h3>Overview</h3><p>Today’s revenue, active sessions, the print queue, unpaid balances and a daily revenue chart.</p><h3>Live floor and computers</h3><p>See every station, then click one to assign, extend, reserve or take it out of service.</p><h3>Printing, members and reports</h3><p>Approve print jobs, see registered customers and review every session.</p><h3>Language</h3><p>The top of this page is available in English, Hindi, Marathi and Spanish.</p></div></section>
+<section><div class="back" data-speed="0.35" aria-hidden="true">FAQ</div><div class="doc" data-speed="-0.08"><h2>Common questions</h2><h3>Can a customer start their own timer?</h3><p>No. The owner approves or assigns every session.</p><h3>Can customers see each other’s details?</h3><p>Their dashboard shows only their own sessions and print jobs.</p><h3>Does it control real computers or printers?</h3><p>No. It tracks sessions and print requests, but does not lock computers or send files to a printer.</p></div></section>
+<section><div class="back" data-speed="0.35" aria-hidden="true">Start</div><div class="doc" data-speed="-0.08"><h2>Getting started</h2><ol><li>Press Sign in at the top of this page.</li><li>Owner login: owner@cyberverse.demo, password owner123.</li><li>Customer login: name Rahul, username rahul, password demo123. Press Sign up to create an account.</li></ol><h3>Good to know</h3><p>This is a front-end demo. Data stays in one browser, logins are not secure and printing is simulated, so don’t enter real passwords or customer details.</p></div></section>
+</main>
+<div class="end"><div class="ghost" aria-hidden="true"><div>CYBERVERSE</div></div><h2 class="name"><span>CYBER</span><span>VERSE</span></h2></div>
+</div>
+<main id="app"></main><div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>/* ActivityRibbon from React Bits (reactbits.dev) */
+if(window.React){(()=>{const{useState:q,useRef:R,useEffect:X,useLayoutEffect:G,useId:rt,useMemo:K}=React,ot=[1840,2120,2590,2110,2160,1370,1720,3310,3940,3580,3020,3120,2840,3430,4860,4570,5440,6170,5820,6530,5860,4720,3910,4370,4140,3810,4990,5560,6120,5880,7130,7590,8240,7530,7660,6630,5260,5050,4720,4860,5490,5300,6530,6670,6220,5170,5580,5910].map((a,l)=>({label:`${String(Math.floor(l/2)).padStart(2,"0")}:${l%2?"30":"00"}`,value:a})),at=new Intl.NumberFormat("en-US"),Z=(a,l)=>Math.max(0,Math.min(l-1,Math.round(a)));function it({text:a,index:l,measure:x}){const[p,w]=q({from:{text:a,index:l},to:{text:a,index:l},direction:1,position:0,velocity:0}),h=R({text:a,index:l}),m=R(()=>{});G(()=>{const n=window.matchMedia("(prefers-reduced-motion: reduce)"),t={from:h.current,to:h.current,direction:1,position:0,velocity:0};let o=0,b=0;function i(){cancelAnimationFrame(o),o=0,t.from=t.to=h.current,t.position=t.velocity=0,w({...t})}function I(v){const c=h.current,O=(c.index-t.from.index)*t.direction<0,u=c.text===t.from.text?0:c.text===t.to.text?1:O?-1:2,d=Math.max(0,Math.min((v-b)/1e3,.05));b=v;const F=u===2||u===-1?18:27,C=t.position-u,P=t.velocity+F*C,y=Math.exp(-F*d);if(t.position=u+(C+P*d)*y,t.velocity=(t.velocity-F*P*d)*y,u===2&&t.position>=1?(t.from=t.to,t.to=c,t.position-=1):u===-1&&t.position<=0&&(t.to=t.from,t.from=c,t.position+=1),u===0&&t.position<.002||u===1&&t.position>.998){i();return}w({...t}),o=requestAnimationFrame(I)}return m.current=()=>{const v=h.current;if(n.matches){i();return}if(o){t.position<.03&&(v.index-t.from.index)*t.direction>0&&(t.to=v);return}if(v.text===t.from.text){t.from=v;return}t.direction=v.index>=t.from.index?1:-1,t.to=v,b=performance.now(),o=requestAnimationFrame(I)},n.addEventListener("change",i),()=>{cancelAnimationFrame(o),n.removeEventListener("change",i)}},[]),G(()=>{h.current={text:a,index:l},m.current()},[a,l]);const s=Array.from(p.from.text),M=Array.from(p.to.text),_=s.length===M.length,N=Math.min(1.05,Math.abs(p.velocity)*.072),A=n=>{const t=(n-p.position)*p.direction;return{transform:`translateY(${t*84}%) scaleY(${1-t*t*.15})`,opacity:Math.min(1,(1-Math.abs(t))*2.5),filter:N>.1?`blur(${N.toFixed(2)}px)`:void 0}};return React.createElement("span",{className:"activity-ribbon__number","data-measure":x},React.createElement("span",{className:"activity-ribbon__digits"},(_?s:[p.from.text]).map((n,t)=>{const o=_?M[t]:p.to.text;return React.createElement("span",{className:"activity-ribbon__glyph",key:t},n===o?n:React.createElement(React.Fragment,null,React.createElement("span",{className:"activity-ribbon__digit",style:A(0)},n),React.createElement("span",{className:"activity-ribbon__ghost",style:A(1),"data-in":o})))})))}const st=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2});function ct(a,l){const x=a.map(n=>Math.max(0,n.value)),p=x.reduce((n,t)=>Math.max(t,n),0)||1,w=10**Math.floor(Math.log10(p)),h=Math.ceil(p/w)*w,m=x.length-1,s=x.map(n=>100-n/h*100),M=s.map((n,t)=>{const o=n-s[t-1],b=s[t+1]-n;return t===0?b:t===m?o:o*b>0?2*o*b/(o+b):0}),_=1e3/Math.max(1,m),N=s.map((n,t)=>t===0?`M0 ${n}`:l?`C${(t-2/3)*_} ${s[t-1]+M[t-1]/3} ${(t-1/3)*_} ${n-M[t]/3} ${t*_} ${n}`:`L${t*_} ${n}`).join(""),A=n=>{if(m<1)return s[0]??100;const t=Math.min(Math.floor(n*m),m-1),o=n*m-t;return l?s[t]+(s[t+1]-s[t])*o*o*(3-2*o)+o*(1-o)*((1-o)*M[t]-o*M[t+1]):s[t]+(s[t+1]-s[t])*o};return{d:m===0?`M0 ${s[0]}H1000`:N,sampleY:A,top:h}}function lt({data:a=ot,label:l="Token usage",unit:x="tokens",index:p,defaultIndex:w,onIndexChange:h,formatValue:m=at.format,color:s="#9280ff",width:M=388,height:_=115,strokeWidth:N=2.25,rounded:A=!0,showGrid:n=!0,showDelta:t=!0,showRange:o=!0,className:b=""}){const i=a.length,[I,v]=q(w??Math.max(0,i-1)),c=Z(p??I,i),[O,u]=q(!1),d=K(()=>ct(a,A),[a,A]),F=K(()=>a.reduce((e,r)=>{const f=m(r.value);return f.length>e.length?f:e},""),[a,m]),C=rt().replace(/:/g,""),P=R(null),y=i>1?c/(i-1):.5,U=R(y),W=R(()=>{});X(()=>{const e=P.current,r=e?.querySelector("[data-stamp]");if(!e||!r||!o)return;const f=Array.from(e.querySelectorAll("[data-tick]")),T=()=>{const $=e.clientWidth,D=r.offsetWidth/2,j=f.map(k=>{const g=Number(k.dataset.tick)*($-k.offsetWidth);return{tick:k,left:g,right:g+k.offsetWidth}});W.current=k=>{const g=Math.min($-12,Math.max(12,$*k));for(const{tick:Q,left:tt,right:et}of j){const nt=Math.max(tt-g,g-et)-D;Q.style.opacity=String(Math.max(0,Math.min(1,(nt-4)/12)))}},W.current(U.current)},E=new ResizeObserver(T);return[e,r,...f].forEach($=>E.observe($)),T(),()=>{E.disconnect(),W.current=()=>{}}},[i,o]),X(()=>{const e=P.current;if(!e)return;const r=window.matchMedia("(prefers-reduced-motion: reduce)").matches,f=U.current,T=r?0:Math.min(260,80+Math.abs(f-y)*350);let E=0;const $=performance.now();function D(j){const k=T?Math.max(0,Math.min(1,(j-$)/T)):1,g=y+(f-y)*(1-k)**3;U.current=g,W.current(g),e?.style.setProperty("--ac-x",`${g*100}%`),e?.style.setProperty("--ac-y",`${d.sampleY(g)}%`),k<1&&f!==y&&(E=requestAnimationFrame(D))}return D($),()=>cancelAnimationFrame(E)},[y,d]);const S=a[c];if(!S)return null;const B=e=>{const r=Z(e,i);c!==r&&(p===void 0&&v(r),h?.(r,a[r]))},H=e=>{const r=e.currentTarget.getBoundingClientRect();r.width&&B((i-1)*(e.clientX-r.left)/r.width)},z=m(S.value),Y=a[c-1]?.value,L=Y>0?(S.value-Y)/Y*100:null,V=[d.top,d.top/2,0],J=[...new Set([0,Math.floor(i/2),i-1])];return React.createElement("div",{className:`activity-ribbon ${b}`,style:{width:M,"--ac-ink":s,"--ac-x":`${y*100}%`,"--ac-y":`${d.sampleY(y)}%`}},React.createElement("div",{className:"activity-ribbon__header"},React.createElement("span",{className:"activity-ribbon__label"},React.createElement("svg",{width:"16",height:"16",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.6",strokeLinecap:"round","aria-hidden":"true"},React.createElement("path",{d:"M2 12V9m4 3V4m4 8V7m4 5V2"})),l),t&&L!==null&&React.createElement("span",{className:"activity-ribbon__delta","data-up":L>=0,title:`${L.toFixed(1)}% from the previous sample`},React.createElement("svg",{width:"14",height:"14",viewBox:"0 0 16 16",fill:"none",stroke:"currentColor",strokeWidth:"1.65",strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true",style:{transform:L<0?"scaleY(-1)":void 0}},React.createElement("path",{d:L===0?"M2 8h12":"M1.5 11.5 6 7l3 3 5.5-6M10 4h4.5v4.5"})),L>0?"+":"",L.toFixed(1),"%")),React.createElement("div",{className:"activity-ribbon__line","aria-hidden":"true"},React.createElement(it,{index:c,text:z,measure:F}),x&&React.createElement("span",{className:"activity-ribbon__unit"},x)),React.createElement("div",{className:"activity-ribbon__chart"},React.createElement("div",{role:"slider","aria-label":l,"aria-valuetext":`${S.label}, ${z} ${x}`,"aria-valuenow":c,"aria-valuemin":0,"aria-valuemax":i-1,tabIndex:0,className:"activity-ribbon__plot",style:{height:_},ref:P,"data-engaged":O,onKeyDown:e=>{const r=Math.max(1,Math.floor(i/10)),f={ArrowLeft:c-1,ArrowDown:c-1,ArrowUp:c+1,ArrowRight:c+1,Home:0,End:i-1,PageUp:c+r,PageDown:c-r};Object.prototype.hasOwnProperty.call(f,e.key)&&(e.preventDefault(),B(f[e.key]))},onPointerEnter:e=>{e.pointerType==="mouse"&&u(!0)},onPointerMove:e=>{(e.pointerType==="mouse"||e.currentTarget.hasPointerCapture(e.pointerId))&&H(e)},onPointerDown:e=>{!e.isPrimary||e.button!==0||(e.currentTarget.setPointerCapture(e.pointerId),e.currentTarget.focus({preventScroll:!0}),u(!0),H(e))},onPointerLeave:e=>{e.currentTarget.hasPointerCapture(e.pointerId)||u(!1)},onLostPointerCapture:e=>{(e.pointerType!=="mouse"||!e.currentTarget.matches(":hover"))&&u(!1)},onFocus:e=>{e.currentTarget.matches(":focus-visible")&&u(!0)},onBlur:()=>u(!1)},n&&V.map((e,r)=>React.createElement("span",{"aria-hidden":"true",key:r,className:"activity-ribbon__guide",style:{top:`${r*50}%`}})),React.createElement("svg",{"aria-hidden":"true",className:"activity-ribbon__curve",viewBox:"0 0 1000 100",preserveAspectRatio:"none",fill:"none"},React.createElement("defs",null,React.createElement("linearGradient",{id:C,x1:"0",x2:"0",y1:"0",y2:"100",gradientUnits:"userSpaceOnUse"},React.createElement("stop",{stopColor:"var(--ac-ink)",stopOpacity:".4"}),React.createElement("stop",{offset:"1",stopColor:"var(--ac-ink)",stopOpacity:".015"}))),React.createElement("path",{d:d.d,vectorEffect:"non-scaling-stroke",stroke:"currentColor",opacity:".23",strokeWidth:N,strokeLinecap:"round",strokeLinejoin:"round"}),React.createElement("g",{style:{clipPath:"inset(-10% calc(100% - var(--ac-x)) -10% -1%)"}},React.createElement("path",{d:d.d+"L1000 100H0Z",fill:`url(#${C})`}),React.createElement("path",{d:d.d,vectorEffect:"non-scaling-stroke",stroke:"var(--ac-ink)",strokeWidth:N,strokeLinecap:"round",strokeLinejoin:"round"}))),React.createElement("div",{className:"activity-ribbon__hairline","aria-hidden":"true"}),React.createElement("div",{className:"activity-ribbon__point","aria-hidden":"true"}),o&&J.map(e=>{const r=i===1?.5:e/(i-1);return React.createElement("span",{"aria-hidden":"true","data-tick":r,className:"activity-ribbon__tick",key:e,style:{left:`${r*100}%`,transform:`translateX(-${r*100}%)`,opacity:0}},a[e].label)}),React.createElement("span",{"data-stamp":"",className:"activity-ribbon__stamp","aria-hidden":"true"},S.label)),n&&React.createElement("div",{className:"activity-ribbon__scale","aria-hidden":"true"},V.map((e,r)=>React.createElement("span",{key:r},st.format(e))))))}window.ActivityRibbon=lt;})();}</script>
+<script>
+const $=s=>document.querySelector(s),v=i=>($('#'+i)?.value||'').trim(),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),K='cyberverse1',R=n=>'₹'+Math.round(n*100)/100;
+const seed=()=>({rates:{hour:30,half:20,min:1,bw:3,col:10,dup:10},users:[{id:'rahul',name:'Rahul',pw:'demo123'},{id:'ananya',name:'Ananya',pw:'demo123'}],pcs:Array.from({length:12},(_,i)=>({id:'PC-'+String(i+1).padStart(2,'0'),st:i==11?'MAINTENANCE':'AVAILABLE'})),sessions:[],reqs:[],prints:[],printers:[['PRINTER-01','Front Laser','Laser B&W',80],['PRINTER-02','Colour Station','Inkjet colour',60],['PRINTER-03','Backup Laser','Laser B&W',0]].map(p=>({id:p[0],name:p[1],type:p[2],paper:p[3],ink:75,st:p[3]?'Available':'Out of Paper'}))});
+let db,me=null,tab='over',mode='owner',open=null,view='home',signup=false;
+function load(){try{db=JSON.parse(localStorage.getItem(K))||db||seed()}catch(e){db=db||seed()}}
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
+load();try{me=JSON.parse(sessionStorage.getItem(K))}catch(e){}
+const setMe=u=>{me=u;try{sessionStorage.setItem(K,JSON.stringify(u))}catch(e){}};
+const toast=(t,c='var(--c)')=>{const d=document.createElement('div');d.textContent=t;d.style.borderColor=c;$('#toast').append(d);setTimeout(()=>d.remove(),6000)};
+function cost(m){const r=db.rates,x=m%60;return Math.floor(m/60)*r.hour+(!x?0:x>=30?Math.min(r.half+(x-30)*r.min,r.hour):Math.min(x*r.min,r.half))}
+const active=id=>db.sessions.find(s=>s.pc==id&&s.st=='ACTIVE'),pc=id=>db.pcs.find(p=>p.id==id);
+const left=e=>{let s=Math.max(0,Math.ceil((e-Date.now())/1000));return[s/3600,s/60%60,s%60].map(n=>String(n|0).padStart(2,'0')).join(':')};
+const timer=s=>`<span class="mono" data-end="${s.end}">${left(s.end)}</span>`;
+const btn=(a,l,arg='',c='')=>`<button class="${c}" data-a="${a}" data-x="${arg}">${l}</button>`;
+const opts=a=>a.map(x=>`<option value="${x[0]}">${E(x[1])}</option>`).join('');
+const dur=()=>`<select id="dur">${opts([[30,'30 minutes'],[60,'1 hour'],[120,'2 hours'],[180,'3 hours'],[300,'5 hours'],[0,'Custom']])}</select><input id="custom" type="number" min="1" placeholder="Custom minutes">`;
+const mins=()=>Math.floor(+v('dur')||+v('custom'));
+function start(id,name,uid,m){const p=pc(id);if(!name||!(m>0))return toast('Enter a customer name and duration','var(--d)');if(!p||active(id)||p.st=='MAINTENANCE')return toast(id+' is not free','var(--d)');const n=Date.now();db.sessions.unshift({n,pc:id,name,uid,start:n,end:n+m*6e4,mins:m,amt:cost(m),pay:'Pending',st:'ACTIVE',w:99});p.st='OCCUPIED';return true}
+function finish(s,early){if(early){s.mins=Math.max(1,Math.ceil((Date.now()-s.start)/6e4));s.amt=cost(s.mins);s.end=Date.now()}s.st='COMPLETED';pc(s.pc).st='AVAILABLE'}
+function table(h,rows){return rows.length?`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p class="m">Nothing here yet.</p>'}
+const history=(list,own)=>table(['Date','Customer','PC','Minutes','Amount','Session','Payment'],list.map(s=>[new Date(s.start).toLocaleString('en-IN'),E(s.name),s.pc,s.mins,R(s.amt),s.st,own?`<select data-pay="${s.n}">${['Pending','Paid','Refunded','Cancelled'].map(x=>`<option ${x==s.pay?'selected':''}>${x}</option>`).join('')}</select>`:s.pay]));
+const printList=(l,own)=>table(['Document','By','Details','Cost','Status'],l.map(j=>[E(j.doc),E(j.name),`${j.pages}p × ${j.copies}, ${j.colour?'colour':'B&W'}, ${j.double?'double':'single'}-sided${j.note?'<br>'+E(j.note):''}`,R(j.amt),j.st+(own&&j.st=='Requested'?' '+btn('okPrint','Approve',j.n)+btn('noPrint','Reject',j.n):own&&j.st=='Done'?' '+btn('paid',j.paid?'Paid':'Mark paid',j.n):'')]));
+const printerCards=own=>`<div class="grid">${db.printers.map(p=>{const j=db.prints.find(j=>j.pr==p.id&&j.st=='Printing');return `<div class="box"><h3>🖨 ${p.id}</h3>${p.name}, ${p.type}<br><b>${p.st}</b><br>Paper: ${p.paper} sheets, ink ${p.ink}%<br>Job: ${j?(own?E(j.doc):'In progress'):'None'}${own?`<div class="row">${btn('refill','Refill paper',p.id)}${btn('service',p.st=='Maintenance'?'Back in service':'Maintenance',p.id)}</div>`:''}</div>`}).join('')}</div>`;
+function login(){return `<div class="login box">${btn('home','Back to home')}<h1>CYBERVERSE</h1><div class="row">${btn('mode','Owner login','owner',mode=='owner'?'on':'')}${btn('mode','Customer login','customer',mode!='owner'?'on':'')}</div><p class="m">${mode=='owner'?'Demo: owner@cyberverse.demo / owner123':(signup?'Create your account. Use a password of 6 or more characters.':'Demo: Rahul, rahul / demo123.')}</p>${mode=='owner'?'':'<input id="name" placeholder="Name">'}<input id="user" placeholder="${mode=='owner'?'Email':'Email or username'}"><input id="pw" type="password" placeholder="Password">${btn('login',mode!='owner'&&signup?'Create account':'Log in','','p')}</div>`}
+const stat=(l,n,note)=>`<div class="stat">${l}<b>${n}</b><small>${note}</small></div>`;
+const busy=()=>db.pcs.filter(p=>p.st=='OCCUPIED').length,today=t=>new Date(t).toDateString()==new Date().toDateString();
+const sum=a=>a.reduce((t,x)=>t+x.amt,0);
+function stations(){const own=me.role=='owner';return `<div class="cards">${db.pcs.map(p=>{const s=active(p.id),mine=s&&(own||s.uid==me.id);return `<button class="st ${p.st}" data-a="pc" data-x="${p.id}"><b>${p.id}</b><span class="m">${p.st.toLowerCase()}</span>${mine?`<span>${E(s.name)}</span>${timer(s)}`:p.st=='AVAILABLE'?`<span>${own?'Ready to assign':'Ready to request'}</span>`:''}</button>`}).join('')}</div>`}
+const floorView=()=>`<div class="floor"><div class="pcs">${db.pcs.map(p=>{const s=active(p.id);return `<button class="pc ${p.st}" data-a="pc" data-x="${p.id}"><div class="screen">${s?timer(s)+`<small>${E(s.name)}</small>`:`<small>${p.st}</small>`}</div><div class="desk"></div><div class="chair"></div><b>${p.id}</b></button>`}).join('')}</div><div><button class="zone" data-a="tab" data-x="print">Printer corner</button><div class="zone">Seating area</div><div class="zone">Reception</div><div class="zone">Entrance</div></div></div>`;
+const requests=()=>`<div class="box"><h2>Computer requests</h2>${table(['Customer','PC','Duration',''],db.reqs.map(r=>[E(r.name),r.pc,r.mins+' min',btn('ok','Approve',r.n)+btn('no','Reject',r.n)]))}</div>`;
+const head=(a,b,sub,actions='')=>`<div class="head"><div><small class="m">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small><h1>${a}<br>${b}</h1><span class="m">${sub}</span></div><div class="row">${actions}</div></div>`;
+function shell(nav,body,alerts){const n=busy(),t=db.pcs.length,label=nav.find(x=>x[0]==tab)?.[1]||'';return `<div class="shell"><div class="side"><h2>CYBERVERSE</h2><div class="live">Café is live<b>${n} <small class="m">of ${t} seats in use</small></b><div class="bar"><i style="width:${n/t*100}%"></i></div></div><nav>${nav.map(x=>btn('tab',x[1],x[0],tab==x[0]?'on':'')).join('')}</nav></div><div><div class="top"><span>${label}</span><span class="m">Demo environment</span><span>Alerts: ${alerts}</span><span class="av">${E(me.role=='owner'?'O':me.name[0].toUpperCase())}</span><span>${me.role=='owner'?'Owner':E(me.name)}</span>${btn('out','Log out')}</div><div class="page">${body}</div></div></div>`}
+function owner(){const paid=db.sessions.filter(s=>s.pay=='Paid'),pp=db.prints.filter(j=>j.paid),due=db.sessions.filter(s=>s.pay=='Pending'),queue=db.prints.filter(j=>j.st=='Requested'||j.st=='Printing');let h='';
+if(tab=='over')h=head('The floor is <em>live.</em>','Every station has a story.','What is happening across your café, from first login to final print.',btn('tab','Daily report','bill')+btn('fresh','+ New session','','p'))+`<div class="stats">${stat('Revenue today',R(sum(paid.filter(s=>today(s.start)))+sum(pp.filter(j=>today(j.n)))),'From paid items')}${stat('Active sessions',busy()+' / '+db.pcs.length,Math.round(busy()/db.pcs.length*100)+'% floor use')}${stat('Print queue',queue.length+' jobs',queue.filter(j=>j.st=='Requested').length+' awaiting approval')}${stat('Open balances',R(sum(due)),due.length+' sessions pending')}</div><div id="ribbon"></div><div class="work"><div class="box"><h2>Computer status</h2>${stations()}</div><aside id="panel"></aside></div>`+requests();
+if(tab=='floor')h=`<div class="work"><div>${floorView()}</div><aside id="panel"></aside></div>`;
+if(tab=='comp')h=`<div class="work"><div class="box"><h2>Computers</h2>${stations()}<p>${btn('addPc','Add a computer')}</p></div><aside id="panel"></aside></div>`;
+if(tab=='print')h=printerCards(true)+`<div class="box"><h2>Print requests</h2>${printList(db.prints,true)}</div>`;
+if(tab=='members')h=`<div class="box"><h2>Members</h2>${table(['Name','Username','Sessions'],db.users.map(u=>[E(u.name),E(u.id),db.sessions.filter(s=>s.uid==u.id).length]))}</div>`;
+if(tab=='bill')h=`<div id="ribbon"></div><div class="box"><h2>Overall revenue: ${R(sum(paid)+sum(pp))}</h2>${history(db.sessions,true)}</div>`;
+if(tab=='set')h=`<div class="box login"><h2>Pricing</h2>${[['hour','Per hour (₹)'],['half','Per 30 minutes (₹)'],['min','Per extra minute (₹)'],['bw','B&W per page (₹)'],['col','Colour per page (₹)'],['dup','Double-sided discount (%)']].map(f=>`<label>${f[1]}<input id="r_${f[0]}" type="number" min="0" value="${db.rates[f[0]]}"></label>`).join('')}<div class="row">${btn('rates','Save prices','','p')}${btn('reset','Reset demo data')}</div></div>`;
+return shell([['over','Overview'],['floor','Live floor'],['comp','Computers'],['print','Printing'],['members','Members'],['bill','Reports'],['set','Settings']],h,db.reqs.length+queue.length)}
+function customer(){const mine=db.sessions.filter(s=>s.uid==me.id),s=mine.find(s=>s.st=='ACTIVE'),free=db.pcs.filter(p=>p.st=='AVAILABLE'),jobs=db.prints.filter(j=>j.uid==me.id),waiting=db.reqs.filter(r=>r.uid==me.id);
+const ask=`<aside id="panel"><h3>${s?'Your session on '+s.pc:'Request a computer'}</h3>${s?`<div class="big">${timer(s)}</div><p>${new Date(s.start).toLocaleTimeString()} to ${new Date(s.end).toLocaleTimeString()}<br>${s.mins} minutes, ${R(s.amt)}, ${s.pay}</p>`:`<select id="rpc">${free.map(p=>`<option ${p.id==open?'selected':''}>${p.id}</option>`).join('')}</select>${dur()}${btn('req','Send request','','p')}`}<p>${waiting.map(r=>r.pc+' is waiting for approval').join('<br>')}</p></aside>`;
+let h='';
+if(tab=='over')h=head(`Welcome back, <em>${E(me.name)}!</em>`,'Your seat is a tap away.','Pick a free computer, send a print and keep an eye on your time.')+`<div class="stats">${stat('Time left',s?timer(s):'None',s?s.pc:'No active session')}${stat('Free computers',free.length,'of '+db.pcs.length)}${stat('My print jobs',jobs.filter(j=>j.st!='Done'&&j.st!='Rejected').length,'open')}${stat('Amount due',R(sum(mine.filter(x=>x.pay=='Pending'))),'for sessions')}</div>`;
+if(tab=='over'||tab=='comp')h+=`<div class="work"><div class="box"><h2>Computer status</h2>${stations()}</div>${ask}</div>`;
+if(tab=='print')h=`<div class="box login"><h3>Request a print</h3><input id="doc" placeholder="Document name"><input id="pages" type="number" min="1" placeholder="Pages"><input id="copies" type="number" min="1" value="1" aria-label="Copies"><select id="colour">${opts([[0,'Black & white'],[1,'Colour']])}</select><select id="double">${opts([[0,'Single-sided'],[1,'Double-sided']])}</select><input id="note" placeholder="Special instructions">${btn('print','Send request','','p')}</div><div class="box"><h3>My print jobs</h3>${printList(jobs)}</div>`;
+if(tab=='bill')h=`<div class="box"><h2>Session history</h2>${history(mine)}</div>`;
+return shell([['over','Overview'],['comp','Computers'],['print','Printing'],['bill','History']],h,waiting.length)}
+let ribbon=null;
+function revenue(){if(ribbon){ribbon.unmount();ribbon=null}const el=$('#ribbon');if(!el||me?.role!='owner'||typeof ReactDOM=='undefined'||!window.ActivityRibbon)return;
+const paid=[...db.sessions.filter(s=>s.pay=='Paid').map(s=>[s.start,s.amt]),...db.prints.filter(j=>j.paid).map(j=>[j.n,j.amt])],sample=[420,510,480,630,720,910,860,540,600,690,750,820,1010,940];
+const data=sample.map((x,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return{label:d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}),value:paid.length?paid.reduce((t,p)=>new Date(p[0]).toDateString()==d.toDateString()?t+p[1]:t,0):x}});
+ribbon=ReactDOM.createRoot(el);const Rev=()=>{const[i,set]=React.useState(data.length-1),now=data[i].value,was=data[i-1]?.value??now;return React.createElement(window.ActivityRibbon,{index:i,onIndexChange:set,data,label:paid.length?'Daily revenue, last 14 days':'Daily revenue (sample data until a payment is marked paid)',unit:'',formatValue:R,color:now>was?'#22C55E':now<was?'#EF4444':'var(--m)',width:1300,height:160})};ribbon.render(React.createElement(Rev))}
+function render(){const home=!me&&view=='home';$('#home').hidden=!home;$('#app').hidden=home;const r=db.rates;$('#price')&&($('#price').textContent='₹'+r.hour+'/h');$('#prices')&&($('#prices').innerHTML=[['Computer per hour',r.hour],['B&W page',r.bw],['Colour page',r.col]].map(x=>`<span><b>₹${x[1]}</b>${x[0]}</span>`).join(''));$('#app').innerHTML=!me?login():me.role=='owner'?owner():customer();panel();revenue()}
+function panel(){const el=$('#panel');if(!el||me?.role!='owner')return;if(!open){el.innerHTML='<h3>Station inspector</h3><p class="m">Select a computer to inspect it.</p>';return}const p=pc(open),s=active(open);
+el.innerHTML=`${btn('close','Close')}<h2>${p.id}</h2><p>${p.st}<br><span class="m">Core i5, 16 GB RAM, 512 GB SSD, 24″ display<br>${R(db.rates.hour)} per hour</span></p>`+(s?`<h3>${E(s.name)}</h3><div class="big">${timer(s)}</div><p>${s.mins} min, total ${R(s.amt)}</p><div class="row">${btn('ext','+30 minutes',s.n,'p')}${btn('end','End session',s.n)}</div>`:p.st=='MAINTENANCE'?btn('status','Mark available','AVAILABLE'):`<h3>Assign customer</h3><select id="cust">${opts([['','Walk-in customer'],...db.users.map(u=>[u.id,u.name])])}</select><input id="walk" placeholder="Walk-in name">${dur()}<div class="row">${btn('assign','Assign customer','','p')}${p.st=='RESERVED'?btn('status','Cancel reservation','AVAILABLE'):btn('status','Reserve','RESERVED')+btn('status','Maintenance','MAINTENANCE')}</div>`)}
+const auth=up=>{view='login';mode='customer';signup=up;scrollTo(0,0)};
+const guest={mode:x=>mode=x,goin:()=>auth(false),goup:()=>auth(true),home:()=>{view='home'},find(){const d=v('q').replace(/\D/g,''),p=d&&pc('PC-'+d.padStart(2,'0')),free=db.pcs.filter(p=>p.st=='AVAILABLE');$('#found').textContent=!v('q')?free.length+' computers are free: '+free.map(p=>p.id).join(', '):!p?'No computer with that number':p.st=='AVAILABLE'?p.id+' is free. Sign up to request it.':p.id+' is '+p.st.toLowerCase()+'. Try another number.'},login(){const u=v('user').toLowerCase(),pw=v('pw');if(mode=='owner')return u=='owner@cyberverse.demo'&&pw=='owner123'?setMe({role:'owner'}):toast('Wrong email or password','var(--d)');let c=db.users.find(c=>c.id==u);if(signup&&mode!='owner'&&c)return toast('That username is taken. Sign in instead','var(--d)');if(!c){if(!signup)return toast('No account found. Use Sign up','var(--d)');if(!u||!v('name')||pw.length<6)return toast('Enter name, username and a 6+ character password','var(--d)');db.users.push(c={id:u,name:v('name'),pw})}if(c.pw!=pw)return toast('Wrong password','var(--d)');setMe({role:'customer',id:u,name:c.name})}};
+const cust={req(){const m=mins();if(!v('rpc')||!(m>0))return toast('Pick a free computer and duration','var(--d)');db.reqs.push({n:Date.now(),uid:me.id,name:me.name,pc:v('rpc'),mins:m});toast('Request sent')},print(){const pages=Math.floor(+v('pages')),copies=Math.floor(+v('copies'));if(!v('doc')||!(pages>0&&copies>0))return toast('Add document name, pages and copies','var(--d)');const r=db.rates,colour=+v('colour'),double=+v('double');db.prints.unshift({n:Date.now(),uid:me.id,name:me.name,doc:v('doc'),pages,copies,colour,double,note:v('note'),amt:pages*copies*(colour?r.col:r.bw)*(double?1-r.dup/100:1),st:'Requested'});toast('Print request sent')}};
+const job=x=>db.prints.find(j=>j.n==x),ses=x=>db.sessions.find(s=>s.n==x),prn=x=>db.printers.find(p=>p.id==x);
+cust.tab=x=>tab=x;cust.pc=x=>open=x;
+const own={fresh(){open=db.pcs.find(p=>p.st=='AVAILABLE')?.id||null;if(!open)toast('No free computer right now');setTimeout(()=>$('#panel')?.scrollIntoView({block:'nearest'}))},tab:x=>tab=x,pc:x=>open=x,close:()=>open=null,assign(){const u=db.users.find(u=>u.id==v('cust'));start(open,u?u.name:v('walk'),u?.id,mins())},status:x=>pc(open).st=x,ext(x){const s=ses(x);if(s?.st!='ACTIVE')return;s.end+=18e5;s.mins+=30;s.amt=cost(s.mins);s.pay='Pending';s.w=99},end:x=>ses(x)?.st=='ACTIVE'&&finish(ses(x),true),
+ok(x){const r=db.reqs.find(r=>r.n==x);if(r&&start(r.pc,r.name,r.uid,r.mins))db.reqs=db.reqs.filter(q=>q!=r)},no:x=>db.reqs=db.reqs.filter(r=>r.n!=x),
+okPrint(x){const j=job(x),sheets=(j.double?Math.ceil(j.pages/2):j.pages)*j.copies,p=db.printers.find(p=>p.st=='Available'&&p.paper>=sheets&&(!j.colour||p.type.includes('colour')));if(!p)return toast('No suitable printer has enough paper right now','var(--d)');p.st='Printing';p.paper-=sheets;Object.assign(j,{st:'Printing',pr:p.id,done:Date.now()+15000})},noPrint:x=>job(x).st='Rejected',paid:x=>job(x).paid=true,
+refill(x){const p=prn(x);p.paper=100;if(p.st=='Out of Paper')p.st='Available'},service(x){const p=prn(x);if(p.st!='Printing')p.st=p.st!='Maintenance'?'Maintenance':p.paper?'Available':'Out of Paper'},
+rates(){for(const k in db.rates){const n=+v('r_'+k);if(n>=0)db.rates[k]=n}toast('Prices saved')},addPc(){db.pcs.push({id:'PC-'+String(db.pcs.length+1).padStart(2,'0'),st:'AVAILABLE'});toast('Computer added')},reset(){db=seed()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,x=b.dataset.x;load();if(a=='out'){setMe(null);open=null;tab='over';view='home'}else{const f=!me?guest[a]:(me.role=='owner'?own:cust)[a];if(!f)return;f(x)}save();render()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')$('[data-a=find]').click()});
+document.addEventListener('change',e=>{const n=e.target.dataset.pay;if(n&&me?.role=='owner'){load();ses(n).pay=e.target.value;save();render()}});
+addEventListener('storage',()=>{load();render()});
+function tick(){let dirty=false;for(const s of db.sessions.filter(s=>s.st=='ACTIVE')){const l=(s.end-Date.now())/6e4;if(l<=0){finish(s);dirty=true;if(me&&(me.role=='owner'||s.uid==me.id))toast(s.pc+': session expired','var(--d)');continue}const w=l<=1?1:l<=5?5:l<=15?15:99;if(w<s.w){s.w=w;dirty='soft';if(me&&(me.role=='owner'||s.uid==me.id))toast(`${s.pc}: under ${w} minute${w>1?'s':''} left`,w==1?'var(--d)':w==5?'var(--w)':'var(--t)')}}
+for(const j of db.prints)if(j.st=='Printing'&&j.done<=Date.now()){j.st='Done';const p=prn(j.pr);p.st=p.paper?'Available':'Out of Paper';p.ink=Math.max(0,p.ink-1);dirty=true}
+if(dirty){save();if(dirty===true)render()}document.querySelectorAll('[data-end]').forEach(e=>e.textContent=left(+e.dataset.end))}
+render();tick();setInterval(tick,1000);
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>(()=>{
+const words={en:['Sign in','Sign up','Request a computer and keep an eye on your time','Book your computer today','for only'],hi:['साइन इन','साइन अप','कंप्यूटर के लिए अनुरोध करें और अपने समय पर नज़र रखें','आज ही अपना कंप्यूटर बुक करें','सिर्फ'],mr:['साइन इन','साइन अप','कॉम्प्युटरसाठी विनंती करा आणि तुमच्या वेळेवर लक्ष ठेवा','आजच तुमचा कॉम्प्युटर बुक करा','फक्त'],es:['Entrar','Registrarse','Pide un ordenador y controla tu tiempo','Reserva tu ordenador hoy','por solo']};
+const $=i=>document.getElementById(i),sel=$('lang');
+function setLang(l){['in','up','tag','h1a','h1b'].forEach((k,i)=>$(k).textContent=words[l][i]);sel.value=l;document.documentElement.lang=l;try{localStorage.setItem('cvlang',l)}catch(e){}}
+sel.onchange=()=>setLang(sel.value);try{const l=localStorage.getItem('cvlang');if(words[l])setLang(l)}catch(e){}
+let mx=0,my=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches,layers=document.querySelectorAll('.name,.ghost');
+addEventListener('pointermove',e=>{if(still)return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;layers.forEach((n,i)=>n.style.transform=`translate(${-mx*(i?30:12)}px,${-my*(i?20:8)}px)`)});
+const moving=document.querySelectorAll('[data-speed]');
+function par(){if(still)return;const y=scrollY;
+moving.forEach(n=>{const b=n.parentElement.getBoundingClientRect();n.style.translate=`0 ${(b.top+b.height/2-innerHeight/2)*-n.dataset.speed}px`})}
+addEventListener('scroll',par,{passive:true});addEventListener('resize',par);par();
+try{
+const T=THREE,cv=$('logo'),r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=T.ACESFilmicToneMapping;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,100),g=new T.Group();cam.position.z=9.5;scene.add(g);
+const shape=p=>new T.Shape(p.map(a=>new T.Vector2(a[0],a[1])));
+const hex=(rad,d)=>[rad*Math.cos(d*Math.PI/180),rad*Math.sin(d*Math.PI/180)],angles=[30,90,150,210,270,330];
+const mats=[];const mesh=(pts,color,depth,z)=>{const geo=new T.ExtrudeGeometry(shape(pts),{depth,bevelEnabled:true,bevelSize:.09,bevelThickness:.12,bevelSegments:5});const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,metalness:.65,roughness:.24,emissive:color,emissiveIntensity:.12}));mats.push(m.material);m.position.z=z;g.add(m)};
+mesh([...angles.map(d=>hex(2.2,d)),...[...angles].reverse().map(d=>hex(1.45,d))],0x7dd3fc,.7,-.35);
+mesh([[-.85,.7],[-.35,.7],[0,-.15],[.35,.7],[.85,.7],[.22,-.8],[-.22,-.8]],0xff9f1c,.6,.05);
+const paint=()=>{const cs=getComputedStyle(document.documentElement);['--c','--a'].forEach((k,i)=>{const col=cs.getPropertyValue(k).trim();mats[i].color.set(col);mats[i].emissive.set(col)})};addEventListener('look',paint);paint();
+const light=(c,i,x,y,z)=>{const l=new T.PointLight(c,i,40);l.position.set(x,y,z);scene.add(l);return l};
+scene.add(new T.AmbientLight(0x2a5568,.6));light(0xffffff,1.1,3,4,7);const l1=light(0x7dd3fc,2.4,-6,1,2),l2=light(0xff9f1c,1.6,6,-2,1);addEventListener('look',()=>{const v=document.documentElement.dataset.look=='violet';l1.color.set(v?0xffffff:0x7dd3fc);l2.color.set(v?0xa855f7:0xff9f1c)});const sweep=light(0xffffff,.9,0,0,4);
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();g.scale.setScalar(Math.min(1,w/h*1.25))}
+addEventListener('resize',size);size();
+(function loop(t=0){const s=still?0:t/1000;g.rotation.y=-.28+Math.sin(s*.6)*.18+mx*.7;g.rotation.x=.08+my*.4;g.position.y=Math.sin(s*1.2)*.1;sweep.position.x=Math.sin(s*.8)*6;if(!$('home').hidden){if(cv.clientWidth&&cv.width!==Math.floor(cv.clientWidth*r.getPixelRatio()))size();r.render(scene,cam)}requestAnimationFrame(loop)})();
+$('fallback').style.display='none';
+}catch(e){$('logo').style.display='none'}
+})();</script><script>document.documentElement.dataset.look='violet';dispatchEvent(new Event('look'));</script></body></html>
