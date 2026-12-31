@@ -72,3 +72,19 @@ function tick(){let dirty=false;for(const s of db.sessions.filter(s=>s.st=='ACTI
 for(const j of db.prints)if(j.st=='Printing'&&j.done<=Date.now()){j.st='Done';const p=prn(j.pr);p.st=p.paper?'Available':'Out of Paper';p.ink=Math.max(0,p.ink-1);dirty=true}
 if(dirty){save();if(dirty===true)render()}document.querySelectorAll('[data-end]').forEach(e=>e.textContent=left(+e.dataset.end))}
 render();tick();setInterval(tick,1000);
+async function testSupabaseConnection() {
+    const { data, error } = await window.cyberverseSupabase
+        .from('computers')
+        .select('*')
+        .limit(5);
+
+    if (error) {
+        console.error('Database connection failed:', error.message);
+        return;
+    }
+
+    console.log('Database connection successful!');
+    console.log('Computers:', data);
+}
+
+testSupabaseConnection();
