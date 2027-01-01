@@ -1036,3 +1036,21 @@ render()
 }
 
 syncComputersFromSupabase();
+window.cyberverseSupabase
+  .channel('computers-live-updates')
+  .on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'computers'
+    },
+    async (payload) => {
+      console.log('Live computer update received:', payload);
+
+      await syncComputersFromSupabase();
+    }
+  )
+  .subscribe((status) => {
+    console.log('Computer Realtime status:', status);
+  });
