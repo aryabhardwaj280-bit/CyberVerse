@@ -72,19 +72,35 @@ function tick(){let dirty=false;for(const s of db.sessions.filter(s=>s.st=='ACTI
 for(const j of db.prints)if(j.st=='Printing'&&j.done<=Date.now()){j.st='Done';const p=prn(j.pr);p.st=p.paper?'Available':'Out of Paper';p.ink=Math.max(0,p.ink-1);dirty=true}
 if(dirty){save();if(dirty===true)render()}document.querySelectorAll('[data-end]').forEach(e=>e.textContent=left(+e.dataset.end))}
 render();tick();setInterval(tick,1000);
-async function testSupabaseConnection() {
+
+async function syncComputersFromSupabase() {
+    console.log('Loading computers from Supabase...');
+
     const { data, error } = await window.cyberverseSupabase
         .from('computers')
-        .select('*')
-        .limit(5);
+        .select('computer_number, status')
+        .order('id', { ascending: true });
 
     if (error) {
-        console.error('Database connection failed:', error.message);
+        console.error('Could not load computers:', error.message);
         return;
     }
 
-    console.log('Database connection successful!');
-    console.log('Computers:', data);
+    // Convert Supabase records into CyberVerse format
+    db.pcs = data.map(computer => ({
+        id: computer.computer_number,
+        st: String(computer.status).toUpperCase()
+    }));
+
+    // Save the retrieved records locally for the existing app
+    save();
+
+    console.log('Computers successfully loaded from Supabase!');
+    console.log('Live computer data:', db.pcs);
+
+    render();
 }
+
+syncComputersFromSupabase();
 
 testSupabaseConnection();
