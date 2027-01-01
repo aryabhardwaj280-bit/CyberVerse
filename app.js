@@ -842,18 +842,41 @@ if(n>=0)db.rates[k]=n
 toast('Prices saved')
 },
 
-addPc(){
-db.pcs.push({
-id:'PC-'+String(db.pcs.length+1).padStart(2,'0'),
-st:'AVAILABLE'
-});
-toast('Computer added')
-},
 
-reset(){
-db=seed()
-}
-};
+async addPc(){
+    const nextNumber = Math.max(
+        0,
+        ...db.pcs.map(pc => {
+            const match = pc.id.match(/\d+$/);
+            return match ? Number(match[0]) : 0;
+        })
+    ) + 1;
+
+    const computerNumber = 'PC-' + String(nextNumber).padStart(2, '0');
+
+    const { data, error } = await window.cyberverseSupabase
+        .from('computers')
+        .insert({
+            computer_number: computerNumber,
+            status: 'available'
+        })
+        .select('computer_number, status')
+        .single();
+
+    if (error) {
+        console.error('Computer creation failed:', error);
+        toast('Could not add computer: ' + error.message);
+        return;
+    }
+
+    db.pcs.push({
+        id: data.computer_number,
+        st: data.status.toUpperCase()
+    });
+
+    save();
+    toast(computerNumber + ' added successfully!');
+},
 
 // Main click handler
 document.addEventListener('click',async e=>{
