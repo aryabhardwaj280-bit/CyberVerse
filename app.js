@@ -879,6 +879,15 @@ async addPc(){
 },
 
 // Main click handler
+},
+
+reset(){
+    db = seed();
+}
+
+};
+
+// Main click handler
 document.addEventListener('click',async e=>{
 
 const b=e.target.closest('[data-a]');
