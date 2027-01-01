@@ -103,4 +103,3 @@ async function syncComputersFromSupabase() {
 
 syncComputersFromSupabase();
 
-testSupabaseConnection();
